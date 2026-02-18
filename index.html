@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tatil & İşe Dönüş Sayacı</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: white;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.container {
+    width: 95%;
+    max-width: 500px;
+    margin-top: 40px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #ff9800;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #ffa726;
+}
+
+#sayac {
+    margin-top: 30px;
+    font-size: 22px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+}
+
+.animasyon {
+    transform: scale(1.05);
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⏳ Tatil & İşe Dönüş Sayacı</h2>
+
+    <label>Tatil Başlangıç</label>
+    <input type="datetime-local" id="baslangic">
+
+    <label>Tatil Bitiş (İşe Dönüş Anı)</label>
+    <input type="datetime-local" id="bitis">
+
+    <button onclick="kaydet()">Kaydet</button>
+
+    <div id="sayac"></div>
+</div>
+
+<script>
+let interval;
+
+function kaydet() {
+    let baslangic = document.getElementById("baslangic").value;
+    let bitis = document.getElementById("bitis").value;
+
+    localStorage.setItem("tatilBaslangic", baslangic);
+    localStorage.setItem("tatilBitis", bitis);
+
+    baslat();
+}
+
+function formatSure(fark) {
+    let gun = Math.floor(fark / (1000 * 60 * 60 * 24));
+    let saat = Math.floor((fark / (1000 * 60 * 60)) % 24);
+    let dakika = Math.floor((fark / (1000 * 60)) % 60);
+    let saniye = Math.floor((fark / 1000) % 60);
+
+    return gun + "g " + saat + "s " + dakika + "dk " + saniye + "sn";
+}
+
+function baslat() {
+    clearInterval(interval);
+
+    let baslangic = new Date(localStorage.getItem("tatilBaslangic"));
+    let bitis = new Date(localStorage.getItem("tatilBitis"));
+
+    if (!baslangic || !bitis) return;
+
+    interval = setInterval(function () {
+
+        let simdi = new Date();
+        let mesaj = "";
+        let fark;
+
+        if (simdi < baslangic) {
+            fark = baslangic - simdi;
+            mesaj = "Tatilin Başlamasına Kalan Süre:";
+        } 
+        else if (simdi >= baslangic && simdi <= bitis) {
+            fark = bitis - simdi;
+            mesaj = "Tatilin Bitmesine Kalan Süre:";
+        } 
+        else {
+            fark = simdi - bitis;
+            mesaj = "İşe Dönüşten Beri Geçen Süre:";
+        }
+
+        let sayacDiv = document.getElementById("sayac");
+        sayacDiv.innerText = mesaj + " " + formatSure(fark);
+
+        sayacDiv.classList.add("animasyon");
+        setTimeout(() => {
+            sayacDiv.classList.remove("animasyon");
+        }, 300);
+
+    }, 1000);
+}
+
+window.onload = function() {
+    let baslangic = localStorage.getItem("tatilBaslangic");
+    let bitis = localStorage.getItem("tatilBitis");
+
+    if (baslangic) document.getElementById("baslangic").value = baslangic;
+    if (bitis) document.getElementById("bitis").value = bitis;
+
+    baslat();
+};
+</script>
+
+</body>
+</html>
